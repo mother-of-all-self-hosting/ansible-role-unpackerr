@@ -48,7 +48,7 @@
       failed_when: false
 
     - name: Ensure Unpackerr container network does not exist
-      when: unpackerr_container_network_deletion_enabled
+      when: unpackerr_container_network_deletion_enabled and unpackerr_container_network != 'host'
       block:
         - name: Ensure Unpackerr container network does not exist via community.docker.docker_network
           when: devture_systemd_docker_base_container_network_creation_method == 'ansible-module'

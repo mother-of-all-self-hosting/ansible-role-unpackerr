@@ -65,6 +65,7 @@
               {{ unpackerr_container_network }}
           register: unpackerr_network_deletion_result
           changed_when: unpackerr_container_network in unpackerr_network_deletion_result.stdout
+          failed_when: unpackerr_network_deletion_result.rc != 0 and 'not found' not in unpackerr_network_deletion_result.stderr
 
 - name: Check existence of Unpackerr data path
   ansible.builtin.stat:

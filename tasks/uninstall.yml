@@ -55,7 +55,7 @@
           community.docker.docker_network:
             name: "{{ unpackerr_container_network }}"
             state: absent
-          register: unpackerr_network_deletion_result
+          register: unpackerr_network_deletion_result_ansible_module
 
         - name: Ensure Unpackerr container network does not exist via ansible.builtin.command
           when: devture_systemd_docker_base_container_network_creation_method == 'command'
@@ -63,9 +63,9 @@
             cmd: >-
               {{ devture_systemd_docker_base_host_command_docker }} network rm
               {{ unpackerr_container_network }}
-          register: unpackerr_network_deletion_result
-          changed_when: unpackerr_container_network in unpackerr_network_deletion_result.stdout
-          failed_when: unpackerr_network_deletion_result.rc != 0 and 'not found' not in unpackerr_network_deletion_result.stderr
+          register: unpackerr_network_deletion_result_command
+          changed_when: unpackerr_container_network in unpackerr_network_deletion_result_command.stdout
+          failed_when: unpackerr_network_deletion_result_command.rc != 0 and 'not found' not in unpackerr_network_deletion_result_command.stderr
 
 - name: Check existence of Unpackerr data path
   ansible.builtin.stat:

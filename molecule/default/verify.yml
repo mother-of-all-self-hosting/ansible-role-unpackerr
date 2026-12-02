@@ -180,7 +180,7 @@
                   - "'=> Using env variables only. Config file not found.' in unpackerr_stock_log.stdout"
                   - "'History file disabled' in unpackerr_stock_log.stdout"
                   - "'=> Folder Config: 0 paths' in unpackerr_stock_log.stdout"
-                  - "'=> Start/Delete Delay: 1m/' in unpackerr_stock_log.stdout"
+                  - "'=> Start Delay: 1m' in unpackerr_stock_log.stdout"
                   - "'=> Starting webserver. Listen address: http://0.0.0.0:5656/ (' in unpackerr_stock_log.stdout"
                   - unpackerr_image.Config.User | default('') == ''
                   - unpackerr_image.Config.Volumes | default({}, true) == {}
@@ -297,7 +297,7 @@
               - "'History file disabled' not in unpackerr_journal.stdout"
               - >-
                 ('=> Folder Config: 1 path: ' ~ unpackerr_verify_watch_bind_path ~ ';') in unpackerr_journal.stdout
-              - "'=> Start/Delete Delay: 15s/' in unpackerr_journal.stdout"
+              - "'=> Start Delay: 15s' in unpackerr_journal.stdout"
               - >-
                 ('=> Starting webserver. Listen address: http://0.0.0.0:5656' ~ unpackerr_path_prefix ~ '/ (0 upstreams) auth:password')
                 in unpackerr_journal.stdout

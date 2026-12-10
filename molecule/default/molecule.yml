@@ -91,7 +91,7 @@ provisioner:
             src: "{{ unpackerr_molecule_downloads_path }}"
             dst: "{{ unpackerr_molecule_downloads_bind_path }}"
 
-        # Deliberately not the role's default of Etc/UTC. Unpackerr reports its
+        # Deliberately not the role's default of UTC. Unpackerr reports its
         # timezone in the first line it logs, so this becomes an observable
         # difference in the journal rather than a value that merely sits in a file.
         unpackerr_environment_variables_tz: Europe/Sofia

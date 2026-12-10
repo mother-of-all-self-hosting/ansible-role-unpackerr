@@ -236,7 +236,7 @@ unpackerr_container_cleanup_command: |
   exit 1
 
 # Specify the timezone
-unpackerr_environment_variables_tz: "Etc/UTC"
+unpackerr_environment_variables_tz: UTC
 
 # Control if debug mode is enabled
 unpackerr_environment_variables_un_debug: false

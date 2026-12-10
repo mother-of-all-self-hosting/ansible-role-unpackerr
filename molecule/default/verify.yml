@@ -291,7 +291,7 @@
               # Europe/Sofia is three hours ahead of UTC in summer and two in winter.
               - >-
                 unpackerr_journal.stdout is search('Now: [0-9: -]+ \+0[23]00 EES?T')
-              - unpackerr_environment_variables_tz != 'Etc/UTC'
+              - unpackerr_environment_variables_tz != 'UTC'
               - >-
                 unpackerr_journal.stdout is search('=> (Created new config file|Using Config File): /config/unpackerr\.conf')
               - "'History file disabled' not in unpackerr_journal.stdout"

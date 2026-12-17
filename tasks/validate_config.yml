@@ -13,6 +13,13 @@
     - unpackerr_uid
     - unpackerr_gid
 
+- name: Fail if Unpackerr architecture is not supported
+  ansible.builtin.fail:
+    msg: >-
+      Your configuration specifies a CPU architecture (`{{ unpackerr_architecture }}`) which is not currently supported.
+      This Unpackerr role also does not support self-building yet, so it's not possible to make use of it.
+  when: "unpackerr_architecture not in ['amd64', 'arm32', 'arm64']"
+
 # Unpackerr ignores what it does not know, rather than refusing to start, so these
 # would otherwise silently do nothing. The role-managed `UN_WEBSERVER_*` variables
 # would override the ones this role passes, as later lines win in an env file.

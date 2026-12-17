@@ -26,6 +26,8 @@ unpackerr_data_path: "{{ unpackerr_base_path }}/data"
 # renovate: datasource=docker depName=ghcr.io/unpackerr/unpackerr versioning=semver
 unpackerr_version: v1.1.0
 
+unpackerr_architecture: amd64
+
 unpackerr_uid: ""
 unpackerr_gid: ""
 

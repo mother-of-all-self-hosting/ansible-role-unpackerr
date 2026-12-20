@@ -23,7 +23,10 @@
     # arrives there in one rename - the way a download client moves a finished
     # download into place.
     unpackerr_verify_staging_path: "{{ unpackerr_molecule_downloads_path }}/molecule-staging"
-    unpackerr_verify_release_name: molecule-release
+    # Named after the running invocation of Unpackerr, because a verification
+    # that runs again later in the same playbook run, as the stale-container
+    # scenario's does, finds the first one's release already in the watched folder.
+    unpackerr_verify_release_name: "molecule-release-{{ unpackerr_invocation.status.InvocationID }}"
     unpackerr_verify_payload_name: episode.mkv
     # Distinctive enough that finding it in a file Unpackerr wrote cannot be a
     # coincidence.
@@ -329,7 +332,11 @@
             path: "{{ unpackerr_verify_config_file_path }}"
           register: unpackerr_config_file
 
+        # Unpackerr logs the password only on its first start. A verification that
+        # runs again later in the same playbook run, as the stale-container
+        # scenario's does, keeps the password the first one read.
         - name: Read the temporary password Unpackerr generated
+          when: unpackerr_verify_ui_password is not defined
           ansible.builtin.set_fact:
             unpackerr_verify_ui_password: >-
               {{

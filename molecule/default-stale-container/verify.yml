@@ -1,0 +1,129 @@
+# SPDX-FileCopyrightText: 2026 Slavi Pantaleev
+# SPDX-FileCopyrightText: 2026 spatterlight
+# SPDX-FileCopyrightText: 2026 Suguru Hirahara
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+- name: Run the default scenario's Unpackerr verification before making changes
+  ansible.builtin.import_playbook: ../default/verify.yml
+
+# A container's configuration (environment variables, labels, etc.) is frozen at creation time.
+#
+# This scenario emulates a run which changed Unpackerr's configuration,
+# but did not get to restart the service (e.g. because it failed midway).
+#
+# It then verifies that:
+# - subsequent runs still consider a restart necessary, even though the configuration files no longer change
+# - running in check mode works and does not restart anything
+# - once the service manager restarts the service, the container is no longer considered stale
+- name: Verify Unpackerr recovers from a stale container
+  hosts: all
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Retrieve the original Unpackerr container ID
+      ansible.builtin.command:
+        cmd: docker inspect --type=container --format={{ '{{' }}.Id{{ '}}' }} unpackerr
+      register: unpackerr_original_container_id
+      changed_when: false
+
+    # The default verification pins the timezone but reads the path prefix from here,
+    # so its second run checks that the restarted container picked up the change.
+    - name: Change the Unpackerr configuration
+      ansible.builtin.set_fact:
+        unpackerr_path_prefix: /unpackerr-stale-container
+
+    - name: Apply the changed configuration without restarting Unpackerr
+      ansible.builtin.include_role:
+        name: "{{ role_name }}"
+        public: true
+      loop:
+        - com.devture.ansible.role.playbook_help
+        - com.devture.ansible.role.systemd_docker_base
+      loop_control:
+        loop_var: role_name
+
+    - name: Install Unpackerr with the changed configuration
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+        tasks_from: install
+        public: true
+
+    - name: Assert that an Unpackerr restart is considered necessary
+      ansible.builtin.assert:
+        that: unpackerr_restart_necessary | bool
+        fail_msg: "An Unpackerr restart is not considered necessary, even though its configuration changed"
+
+    - name: Install Unpackerr again, without any configuration changes
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+        tasks_from: install
+        public: true
+
+    - name: Assert that an Unpackerr restart is still considered necessary
+      ansible.builtin.assert:
+        that:
+          - unpackerr_restart_necessary | bool
+          - unpackerr_container_stale | bool
+        fail_msg: >-
+          An Unpackerr restart is no longer considered necessary,
+          even though the running container was created from an older configuration
+
+    - name: Install Unpackerr again, in check mode
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+        tasks_from: install
+        public: true
+        apply:
+          check_mode: true
+
+    - name: Assert that an Unpackerr restart is still considered necessary in check mode
+      ansible.builtin.assert:
+        that:
+          - unpackerr_restart_necessary | bool
+          - unpackerr_container_stale | bool
+        fail_msg: "An Unpackerr restart is not considered necessary in check mode, even though the running container is stale"
+
+    - name: Assert that the original Unpackerr container is still running
+      ansible.builtin.command:
+        cmd: docker inspect --type=container --format={{ '{{' }}.Id{{ '}}' }} unpackerr
+      register: unpackerr_container_id
+      changed_when: false
+      failed_when: unpackerr_container_id.stdout != unpackerr_original_container_id.stdout
+
+    # Emulates the service manager, which restarts services that are considered to need a restart.
+    - name: Restart Unpackerr, because a restart is considered necessary
+      ansible.builtin.systemd_service:
+        name: unpackerr.service
+        state: restarted
+        daemon_reload: true
+      when: unpackerr_restart_necessary | bool
+
+    - name: Retrieve the new Unpackerr container ID
+      ansible.builtin.command:
+        cmd: docker inspect --type=container --format={{ '{{' }}.Id{{ '}}' }} unpackerr
+      register: unpackerr_new_container_id
+      changed_when: false
+
+    - name: Assert that Unpackerr was restarted
+      ansible.builtin.assert:
+        that: unpackerr_new_container_id.stdout != unpackerr_original_container_id.stdout
+        fail_msg: "The Unpackerr container was not recreated"
+
+    - name: Install Unpackerr again, after the restart
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+        tasks_from: install
+        public: true
+
+    - name: Assert that an Unpackerr restart is no longer considered necessary
+      ansible.builtin.assert:
+        that:
+          - not unpackerr_container_stale | bool
+          - not unpackerr_restart_necessary | bool
+        fail_msg: "An Unpackerr restart is considered necessary, even though the running container is up to date"
+
+- name: Run the default scenario's Unpackerr verification after the restart
+  ansible.builtin.import_playbook: ../default/verify.yml

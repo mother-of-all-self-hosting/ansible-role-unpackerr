@@ -43,7 +43,7 @@ pip3 install -r ./molecule/requirements.txt
 
 ## Scenarios
 
-There are three testing scenarios available.
+There are four testing scenarios available.
 
 ### `default`
 
@@ -59,6 +59,10 @@ It first runs the same container image with none of the role's configuration, to
 - a release folder holding an archive, moved into the watched folder, is extracted into a new folder next to it, as files owned by the role's user holding exactly what was packed;
 - after a restart, Unpackerr reads its config file back, still lets the generated password in, and still knows about the extracted release from its history;
 - the service does not restart during a window longer than the unit's `RestartSec`.
+
+### `default-stale-container`
+
+Tests that Unpackerr is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway).
 
 ### `headless`
 
@@ -88,6 +92,7 @@ By default it is configured to run the scenarios on Ubuntu 26.04.
 
 ```bash
 molecule test --scenario-name default
+molecule test --scenario-name default-stale-container
 molecule test --scenario-name headless
 molecule test --scenario-name sonarr
 ```

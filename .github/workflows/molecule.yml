@@ -41,12 +41,15 @@ jobs:
 
     strategy:
       matrix:
-        # `default` exercises Unpackerr on its own, `headless` exercises it
-        # without its web UI, and `sonarr` exercises it serving a Sonarr
-        # installed by ansible-role-sonarr.
+        # `default` exercises Unpackerr on its own, `default-stale-container`
+        # exercises it after a run that did not get to restart it, `headless`
+        # exercises it without its web UI, and `sonarr` exercises it serving a
+        # Sonarr installed by ansible-role-sonarr.
         include:
           - distro: ubuntu2604
             scenario: default
+          - distro: ubuntu2604
+            scenario: default-stale-container
           - distro: ubuntu2604
             scenario: headless
           - distro: ubuntu2604

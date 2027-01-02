@@ -5,7 +5,7 @@
     "What the Molecule scenarios do gate is that the image a bump produced starts with the version pinned here, serves its web UI under the role's path prefix to its password only (or serves none when the role turns it off), keeps its config file and history across a restart, extracts an archive moved into a watched folder into files owned by the role's user, and reads the queue of a real Sonarr with the API key it was handed."
   ],
   "extends": [
-    "github>mother-of-all-self-hosting/renovate-config#v1.1.0"
+    "github>mother-of-all-self-hosting/renovate-config#v1.3.0"
   ],
   "packageRules": [
     {
